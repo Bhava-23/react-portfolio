@@ -11,6 +11,19 @@ export default function App() {
   );
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
+  useEffect(() => {
+    const els = document.querySelectorAll("main section:not(.hero), .card, .timeline li, .glance");
+    const obs = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.classList.add("in");
+      obs.unobserve(el);
+      setTimeout(() => { el.classList.remove("reveal", "in"); el.style.transitionDelay = ""; }, 1200);
+    }), { threshold: 0.12 });
+    els.forEach((el, i) => { el.classList.add("reveal"); el.style.transitionDelay = `${(i % 4) * 80}ms`; obs.observe(el); });
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <>
       <Navbar theme={theme} toggleTheme={() => setTheme(theme === "light" ? "dark" : "light")} />
